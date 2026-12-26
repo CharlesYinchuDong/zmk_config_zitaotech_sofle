@@ -21,12 +21,12 @@
 **More Info about the web app please access this [github page](https://github.com/nickcoutsos/keymap-editor)**  
 
 
- <p align="center">
-<img width="800"  src="https://github.com/DZT970525/zmk_config_zitaotech_sofle/blob/main/firmwareV2.0/sofle_keyboard.png"/>
+<p align="center">
+  <img width="800" src="./firmwareV2.0/sofle_keyboard.png" alt="ZitaoTech Sofle Keyboard"/>
 </p>
 
-# Keymap for FirmwareV2.0
+# Current Keymap (Auto-Generated)
 
 <p align="center">
-<img width="800"  src="https://github.com/DZT970525/zmk_config_zitaotech_sofle/blob/main/firmwareV2.0/zitaotech_sofle_keymap_firmwareV2.0.png"/>
+  <img width="800" src="./keymap-drawer/zitaotech_sofle.svg" alt="ZitaoTech Sofle Keymap"/>
 </p>
