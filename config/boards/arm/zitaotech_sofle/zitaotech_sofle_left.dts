@@ -184,6 +184,25 @@
 &trackpoint_listener {
     status = "okay";
     input-processors = <&zip_temp_layer 4 1000>;
+
+    /* Hold Caps (NAV = layer 2) + TrackPoint -> proportional 2D scroll (no MOUSE popup) */
+    scroller_nav {
+        layers = <2>;
+        input-processors =
+            <&zip_xy_to_scroll_mapper>,
+            <&zip_scroll_scaler 1 8>,
+            <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>;
+    };
+
+    /* Hold D on MOUSE (SCROLL = layer 5) + TrackPoint -> proportional 2D scroll & keep MOUSE alive */
+    scroller_mouse {
+        layers = <5>;
+        input-processors =
+            <&zip_temp_layer 4 1000>,
+            <&zip_xy_to_scroll_mapper>,
+            <&zip_scroll_scaler 1 8>,
+            <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>;
+    };
 };
 
 &bbtrackpad_listener {

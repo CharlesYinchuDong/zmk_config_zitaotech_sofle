@@ -13,35 +13,32 @@
 #include <dt-bindings/zmk/ext_power.h>
 #include <dt-bindings/zmk/rgb.h>
 
-#define BASE  0
-#define SYM   1
-#define NAV   2
-#define SYS   3
-#define MOUSE 4
+#define BASE   0
+#define SYM    1
+#define NAV    2
+#define SYS    3
+#define MOUSE  4
+#define SCROLL 5
 
 #define HYPER LC(LA(LG(LSHFT)))
 
-/ {
-    input_processors {
-        /* Auto-mouse layer triggered by right TrackPoint:
-         * - 200 ms prior-idle guard avoids accidental popup while typing
-         * - S/D/F clicks + modifiers stay excluded so clicking/Cmd-clicking keeps MOUSE alive
-         * - Any other typing key immediately exits MOUSE
-         */
-        zip_temp_layer: zip_temp_layer {
-            compatible = "zmk,input-processor-temp-layer";
-            #input-processor-cells = <2>;
-            require-prior-idle-ms = <200>;
-            excluded-positions = <
-                28 29 30          /* S (RCLK), D (MCLK), F (LCLK) */
-                32 33             /* Pointer physical clicks */
-                38                /* ;/LGUI */
-                40 41 54 55       /* LSHFT, Z/LCTRL, //RCTRL, RSHFT */
-                56 57 58          /* HYPER, LALT, LGUI */
-            >;
-        };
-    };
+/* Auto-mouse layer triggered by right TrackPoint:
+ * - 200 ms prior-idle guard avoids accidental popup while typing
+ * - S/D/F clicks + modifiers stay excluded so clicking/scrolling/Cmd-clicking keeps MOUSE alive
+ * - Any other typing key immediately exits MOUSE
+ */
+&zip_temp_layer {
+    require-prior-idle-ms = <200>;
+    excluded-positions = <
+        28 29 30          /* S (RCLK), D (Scroll/MCLK), F (LCLK) */
+        32 33             /* Pointer physical clicks */
+        38                /* ;/LGUI */
+        40 41 54 55       /* LSHFT, Z/LCTRL, //RCTRL, RSHFT */
+        56 57 58          /* HYPER, LALT, LGUI */
+    >;
+};
 
+/ {
     behaviors {
         /* Snappy Layer-Tap (Caps, Tab, \, ') - balanced resolves hold immediately on nested key tap */
         lt_l: layer_tap_outer {
@@ -71,6 +68,15 @@
             tapping-term-ms = <170>;
             quick-tap-ms = <150>;
             bindings = <&kp>, <&kp>;
+        };
+
+        /* ThinkPad-style TrackPoint scroll hold-tap (D on MOUSE: hold=SCROLL, tap=MCLK) */
+        lt_sc: layer_tap_scroll {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <130>;
+            bindings = <&mo>, <&mkp>;
         };
 
         BLE_encoder: BLE_encoder {
@@ -232,11 +238,22 @@
         mouse_layer {
             display-name = "MOUSE";
             bindings = <
-&trans  &trans  &trans     &trans     &trans     &trans  &trans          &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans     &trans     &trans     &trans                                  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &mkp RCLK  &mkp MCLK  &mkp LCLK  &trans  &mkp LCLK       &mkp LCLK       &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans     &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans     &trans     &trans     &trans  &trans                  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans            &trans     &trans  &trans          &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans            &trans     &trans                                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &mkp RCLK  &lt_sc SCROLL MCLK &mkp LCLK &trans  &mkp LCLK       &mkp LCLK       &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans            &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans     &trans            &trans     &trans  &trans                  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        scroll_layer {
+            display-name = "SCROLL";
+            bindings = <
+&trans  &trans  &trans     &trans  &trans     &trans  &trans          &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans  &trans     &trans                                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &mkp RCLK  &trans  &mkp LCLK  &trans  &mkp LCLK       &mkp LCLK       &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans     &trans  &trans     &trans  &trans                  &trans  &trans  &trans  &trans  &trans
             >;
         };
     };
