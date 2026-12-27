@@ -1,6 +1,6 @@
 /*
- * A320 Optical TrackPad Driver (Dedicated Smooth 2D Scroll)
- * Hybrid IRQ wakeup + 125 Hz active polling while MOTION is asserted
+ * A320 Optical TrackPad Driver (Dedicated 1:1 Smooth 2D Scroll)
+ * Zero-deadlock active GPIO monitor (6 ms) while awake + IRQ wakeup from idle
  * Copyright (c) 2025 ZitaoTech
  * SPDX-License-Identifier: MIT
  */
@@ -15,8 +15,11 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
+#include <zmk/activity.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/position_state_changed.h>
+
 #include <stdlib.h>
-#include <math.h>
 
 #include "a320.h"
 
@@ -39,9 +42,9 @@ static struct k_mutex a320_i2c_mutex;
 #define SCROLL_DIVISOR_FAST ((float)CONFIG_A320_SCROLL_DIVISOR_FAST)
 
 /* ========= Polling & Idle Timing ========= */
-#define A320_POLL_INTERVAL_MS 8   /* ~125 Hz smooth streaming while active */
-#define A320_TOUCH_IDLE_MS    80  /* Grace window before clearing residuals & sleeping */
-#define A320_MOTION_STUCK_MS  120 /* Safety cap if MOTION stays LOW with 0,0 reads */
+#define A320_POLL_INTERVAL_MS 6   /* ~166 Hz GPIO check while active (0 I2C when untouched) */
+#define A320_TOUCH_IDLE_MS    120 /* LED touch-off grace window */
+#define A320_RESIDUE_RESET_MS 350 /* Keep sub-tick residue across brief pauses */
 
 /* ========= Hardware Constants ========= */
 #define MOTION_GPIO_NODE  DT_NODELABEL(gpio0)
@@ -65,6 +68,8 @@ struct a320_data {
     float scroll_res_x;
     float scroll_res_y;
 };
+
+static struct a320_data *g_a320_data = NULL;
 
 /* ========= Single-packet I2C read ========= */
 static int a320_read_packet(const struct device *dev, int8_t *dx, int8_t *dy) {
@@ -93,7 +98,7 @@ out:
     return ret;
 }
 
-/* ========= Smooth speed-adaptive scroll with fractional accumulator ========= */
+/* ========= Smooth 1:1 scroll with fractional accumulator ========= */
 static inline void process_scroll_axis(const struct device *dev, int delta, float *residue,
                                        uint16_t input_code, int dir_mult) {
     int abs_delta = abs(delta);
@@ -114,12 +119,12 @@ static inline void process_scroll_axis(const struct device *dev, int delta, floa
 
     int16_t ticks = (int16_t)(*residue);
     if (ticks != 0) {
-        input_report_rel(dev, input_code, ticks, true, K_NO_WAIT);
+        input_report_rel(dev, input_code, ticks, true, K_MSEC(5));
         *residue -= (float)ticks;
     }
 }
 
-/* ========= Active Poll Work Handler ========= */
+/* ========= Active GPIO Poll Work Handler ========= */
 static void a320_poll_work_cb(struct k_work *work) {
     struct k_work_delayable *dwork = CONTAINER_OF(work, struct k_work_delayable, work);
     struct a320_data *data = CONTAINER_OF(dwork, struct a320_data, poll_work);
@@ -127,44 +132,50 @@ static void a320_poll_work_cb(struct k_work *work) {
     const struct a320_config *cfg = dev->config;
 
     uint32_t now = k_uptime_get_32();
-    int8_t dx = 0, dy = 0;
-    int ret = a320_read_packet(dev, &dx, &dy);
 
-    if (ret == 0 && (dx != 0 || dy != 0)) {
-        data->last_motion_time = now;
-        touched = true;
+    /* Only hit I2C when MOTION pin is physically LOW (active) */
+    if (gpio_pin_get_dt(&cfg->motion_gpio) > 0) {
+        int8_t dx = 0, dy = 0;
+        int ret = a320_read_packet(dev, &dx, &dy);
 
-        /* Lock each packet to dominant axis so curved thumb arcs scroll cleanly
-         * without discarding diagonal swipes. */
-        if (abs(dy) >= abs(dx)) {
-            /* Natural scrolling on macOS: swipe UP (dy < 0) -> WHEEL > 0 (content moves up) */
-            process_scroll_axis(dev, -dy, &data->scroll_res_y, INPUT_REL_WHEEL, SCROLL_Y_DIR);
-            data->scroll_res_x *= 0.5f;
-        } else {
-            /* Natural scrolling on macOS: swipe RIGHT (dx > 0) -> HWHEEL > 0 */
-            process_scroll_axis(dev, dx, &data->scroll_res_x, INPUT_REL_HWHEEL, SCROLL_X_DIR);
-            data->scroll_res_y *= 0.5f;
+        if (ret == 0 && (dx != 0 || dy != 0)) {
+            data->last_motion_time = now;
+            touched = true;
+
+            /* Favor vertical scrolling unless gesture is clearly horizontal (1.5:1),
+             * and never decay the active axis residual mid-gesture. */
+            int abs_dx = abs(dx);
+            int abs_dy = abs(dy);
+
+            if (abs_dx * 2 >= abs_dy * 3) {
+                /* Clearly horizontal: macOS Natural Scroll swipe RIGHT (dx > 0) -> HWHEEL > 0 */
+                process_scroll_axis(dev, dx, &data->scroll_res_x, INPUT_REL_HWHEEL, SCROLL_X_DIR);
+            } else {
+                /* Vertical: macOS Natural Scroll swipe UP (dy < 0) -> WHEEL > 0 */
+                process_scroll_axis(dev, -dy, &data->scroll_res_y, INPUT_REL_WHEEL, SCROLL_Y_DIR);
+            }
         }
-
-        k_work_reschedule_for_queue(&a320_workq, &data->poll_work, K_MSEC(A320_POLL_INTERVAL_MS));
-        return;
     }
 
-    int motion_active = gpio_pin_get_dt(&cfg->motion_gpio);
     uint32_t idle_ms = now - data->last_motion_time;
 
-    if ((motion_active > 0 && idle_ms < A320_MOTION_STUCK_MS) || idle_ms < A320_TOUCH_IDLE_MS) {
-        k_work_reschedule_for_queue(&a320_workq, &data->poll_work, K_MSEC(A320_POLL_INTERVAL_MS));
-        return;
+    if (idle_ms >= A320_TOUCH_IDLE_MS) {
+        touched = false;
     }
 
-    /* Idle: clear residuals and sleep until next MOTION interrupt */
-    data->scroll_res_x = 0.0f;
-    data->scroll_res_y = 0.0f;
-    touched = false;
+    if (idle_ms >= A320_RESIDUE_RESET_MS) {
+        data->scroll_res_x = 0.0f;
+        data->scroll_res_y = 0.0f;
+    }
+
+    /* Stay actively monitoring GPIO while keyboard is awake so a stuck-LOW MOTION pin
+     * can never deadlock; stop completely once ZMK goes idle/sleep to save battery. */
+    if (zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE || idle_ms < A320_RESIDUE_RESET_MS) {
+        k_work_reschedule_for_queue(&a320_workq, &data->poll_work, K_MSEC(A320_POLL_INTERVAL_MS));
+    }
 }
 
-/* ========= GPIO Wakeup ISR ========= */
+/* ========= GPIO Wakeup ISR (wakes from ZMK idle/sleep) ========= */
 static void motion_isr(const struct device *port, struct gpio_callback *cb, uint32_t pins) {
     ARG_UNUSED(port);
     ARG_UNUSED(pins);
@@ -174,6 +185,19 @@ static void motion_isr(const struct device *port, struct gpio_callback *cb, uint
     k_work_schedule_for_queue(&a320_workq, &data->poll_work, K_NO_WAIT);
 }
 
+/* ========= Keypress Wakeup (restarts active monitor after ZMK idle) ========= */
+static int a320_wake_listener_cb(const zmk_event_t *eh) {
+    ARG_UNUSED(eh);
+
+    if (g_a320_data != NULL) {
+        k_work_schedule_for_queue(&a320_workq, &g_a320_data->poll_work, K_NO_WAIT);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(a320_wake_listener, a320_wake_listener_cb);
+ZMK_SUBSCRIPTION(a320_wake_listener, zmk_position_state_changed);
+
 bool tp_is_touched(void) { return touched; }
 
 static void a320_enable_irq_work_cb(struct k_work *work) {
@@ -182,14 +206,9 @@ static void a320_enable_irq_work_cb(struct k_work *work) {
     const struct a320_config *cfg = data->dev->config;
 
     gpio_pin_interrupt_configure_dt(&cfg->motion_gpio, GPIO_INT_EDGE_TO_ACTIVE);
+    k_work_schedule_for_queue(&a320_workq, &data->poll_work, K_NO_WAIT);
 
-    /* If MOTION is already asserted at boot, drain it so future edges fire cleanly */
-    if (gpio_pin_get_dt(&cfg->motion_gpio) > 0) {
-        data->last_motion_time = k_uptime_get_32();
-        k_work_schedule_for_queue(&a320_workq, &data->poll_work, K_NO_WAIT);
-    }
-
-    LOG_INF("A320 IRQ enabled (dedicated 2D scroll)");
+    LOG_INF("A320 active monitor & wakeup IRQ enabled");
 }
 
 /* ========= Initialization ========= */
@@ -210,6 +229,7 @@ static int a320_init(const struct device *dev) {
     data->last_motion_time = k_uptime_get_32();
     data->scroll_res_x = 0.0f;
     data->scroll_res_y = 0.0f;
+    g_a320_data = data;
 
     k_work_init_delayable(&data->poll_work, a320_poll_work_cb);
     k_work_init_delayable(&data->enable_irq_work, a320_enable_irq_work_cb);
@@ -223,7 +243,7 @@ static int a320_init(const struct device *dev) {
 
     k_work_schedule(&data->enable_irq_work, K_MSEC(200));
 
-    LOG_INF("A320 dedicated 2D scroll driver initialized");
+    LOG_INF("A320 dedicated 1:1 scroll driver initialized");
     return 0;
 }
 

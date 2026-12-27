@@ -33,7 +33,7 @@
             #input-processor-cells = <2>;
             require-prior-idle-ms = <200>;
             excluded-positions = <
-                28 29 30          /* S (LCLK), D (MCLK), F (RCLK) */
+                28 29 30          /* S (RCLK), D (MCLK), F (LCLK) */
                 32 33             /* Pointer physical clicks */
                 40 41 54 55       /* LSHFT, Z/LCTRL, //RCTRL, RSHFT */
                 56 57 58          /* HYPER, LALT, LGUI */
@@ -233,7 +233,7 @@
             bindings = <
 &trans  &trans  &trans     &trans     &trans     &trans  &trans          &trans          &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans     &trans     &trans     &trans                                  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &mkp LCLK  &mkp MCLK  &mkp RCLK  &trans  &mkp LCLK       &mkp LCLK       &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &mkp RCLK  &mkp MCLK  &mkp LCLK  &trans  &mkp LCLK       &mkp LCLK       &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans     &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans     &trans     &trans     &trans  &trans                  &trans  &trans  &trans  &trans  &trans
             >;
