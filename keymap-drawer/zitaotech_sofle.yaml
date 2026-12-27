@@ -39,7 +39,7 @@ layers:
   - J
   - K
   - L
-  - ;
+  - {t: ;, h: LGUI}
   - {t: '''', h: SYM}
   - LSHFT
   - {t: Z, h: LCTRL}
