@@ -62,7 +62,7 @@ layers:
   - LGUI
   - SPACE
   - BSPC
-  - Ctl+B
+  - {t: Ctl+B, h: LALT}
   - ENTER
   - '-'
   - '='
@@ -157,12 +157,12 @@ layers:
   - '&m_tab'
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - Gui+RIGHT
+  - Gui+LEFT
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {type: held}
-  - Gui+LEFT
+  - Gui+RIGHT
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - '&m_find'
