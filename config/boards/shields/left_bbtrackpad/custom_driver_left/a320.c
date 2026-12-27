@@ -42,7 +42,7 @@ static struct k_mutex a320_i2c_mutex;
 #define SCROLL_DIVISOR_FAST ((float)CONFIG_A320_SCROLL_DIVISOR_FAST)
 
 /* ========= Polling & Idle Timing ========= */
-#define A320_POLL_INTERVAL_MS 6   /* ~166 Hz GPIO check while active (0 I2C when untouched) */
+#define A320_POLL_INTERVAL_MS 8   /* ~125 Hz direct I2C poll while awake (stops on ZMK idle) */
 #define A320_TOUCH_IDLE_MS    120 /* LED touch-off grace window */
 #define A320_RESIDUE_RESET_MS 350 /* Keep sub-tick residue across brief pauses */
 
@@ -71,23 +71,21 @@ struct a320_data {
 
 static struct a320_data *g_a320_data = NULL;
 
-/* ========= Single-packet I2C read ========= */
+/* ========= Single clean I2C burst read (avoids double-reading Motion register) ========= */
 static int a320_read_packet(const struct device *dev, int8_t *dx, int8_t *dy) {
     const struct a320_config *cfg = dev->config;
     uint8_t buf[A320_PACKET_LEN] = {0};
-    uint8_t reg = 0x82;
     int ret = 0;
 
     k_mutex_lock(&a320_i2c_mutex, K_FOREVER);
 
-    ret = i2c_write_dt(&cfg->i2c, &reg, 1);
-    if (ret < 0) {
-        goto out;
-    }
-
     ret = i2c_burst_read_dt(&cfg->i2c, 0x82, buf, sizeof(buf));
     if (ret < 0) {
-        goto out;
+        /* One retry in case sensor was waking from internal rest mode */
+        ret = i2c_burst_read_dt(&cfg->i2c, 0x82, buf, sizeof(buf));
+        if (ret < 0) {
+            goto out;
+        }
     }
 
     *dx = (int8_t)buf[1];
@@ -124,36 +122,29 @@ static inline void process_scroll_axis(const struct device *dev, int delta, floa
     }
 }
 
-/* ========= Active GPIO Poll Work Handler ========= */
+/* ========= Direct Active Poll Work Handler ========= */
 static void a320_poll_work_cb(struct k_work *work) {
     struct k_work_delayable *dwork = CONTAINER_OF(work, struct k_work_delayable, work);
     struct a320_data *data = CONTAINER_OF(dwork, struct a320_data, poll_work);
     const struct device *dev = data->dev;
-    const struct a320_config *cfg = dev->config;
 
     uint32_t now = k_uptime_get_32();
+    int8_t dx = 0, dy = 0;
+    int ret = a320_read_packet(dev, &dx, &dy);
 
-    /* Only hit I2C when MOTION pin is physically LOW (active) */
-    if (gpio_pin_get_dt(&cfg->motion_gpio) > 0) {
-        int8_t dx = 0, dy = 0;
-        int ret = a320_read_packet(dev, &dx, &dy);
+    if (ret == 0 && (dx != 0 || dy != 0)) {
+        data->last_motion_time = now;
+        touched = true;
 
-        if (ret == 0 && (dx != 0 || dy != 0)) {
-            data->last_motion_time = now;
-            touched = true;
+        /* Only scroll horizontally on strongly horizontal swipes (2:1) so curved thumb
+         * swipes on vertical webpages don't vanish into invisible horizontal scrollbars. */
+        int abs_dx = abs(dx);
+        int abs_dy = abs(dy);
 
-            /* Favor vertical scrolling unless gesture is clearly horizontal (1.5:1),
-             * and never decay the active axis residual mid-gesture. */
-            int abs_dx = abs(dx);
-            int abs_dy = abs(dy);
-
-            if (abs_dx * 2 >= abs_dy * 3) {
-                /* Clearly horizontal: macOS Natural Scroll swipe RIGHT (dx > 0) -> HWHEEL > 0 */
-                process_scroll_axis(dev, dx, &data->scroll_res_x, INPUT_REL_HWHEEL, SCROLL_X_DIR);
-            } else {
-                /* Vertical: macOS Natural Scroll swipe UP (dy < 0) -> WHEEL > 0 */
-                process_scroll_axis(dev, -dy, &data->scroll_res_y, INPUT_REL_WHEEL, SCROLL_Y_DIR);
-            }
+        if (abs_dx >= abs_dy * 2) {
+            process_scroll_axis(dev, dx, &data->scroll_res_x, INPUT_REL_HWHEEL, SCROLL_X_DIR);
+        } else {
+            process_scroll_axis(dev, -dy, &data->scroll_res_y, INPUT_REL_WHEEL, SCROLL_Y_DIR);
         }
     }
 

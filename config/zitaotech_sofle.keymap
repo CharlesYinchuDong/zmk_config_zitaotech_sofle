@@ -35,6 +35,7 @@
             excluded-positions = <
                 28 29 30          /* S (RCLK), D (MCLK), F (LCLK) */
                 32 33             /* Pointer physical clicks */
+                38                /* ;/LGUI */
                 40 41 54 55       /* LSHFT, Z/LCTRL, //RCTRL, RSHFT */
                 56 57 58          /* HYPER, LALT, LGUI */
             >;
@@ -187,7 +188,7 @@
             bindings = <
 &kp ESC         &kp N1         &kp N2     &kp N3    &kp N4    &kp N5    &kp C_MUTE                   &kp C_MUTE                   &kp N6    &kp N7     &kp N8    &kp N9   &kp N0            &kp MINUS
 &lt_l SYM TAB   &kp Q          &kp W      &kp E     &kp R     &kp T                                                               &kp Y     &kp U      &kp I     &kp O    &kp P             &lt_l SYS BSLH
-&lt_l NAV GRAVE &kp A          &kp S      &kp D     &kp F     &kp G     &mkp LCLK                    &mkp LCLK                    &kp H     &kp J      &kp K     &kp L    &kp SEMI          &lt_r SYM SQT
+&lt_l NAV GRAVE &kp A          &kp S      &kp D     &kp F     &kp G     &mkp LCLK                    &mkp LCLK                    &kp H     &kp J      &kp K     &kp L    &mt_c LGUI SEMI   &lt_r SYM SQT
 &kp LSHFT       &mt_c LCTRL Z  &kp X      &kp C     &kp V     &kp B     &kp PG_DN  &kp PG_UP         &msc SCRL_DOWN &msc SCRL_UP  &kp N     &kp M      &kp COMMA &kp DOT  &mt_c RCTRL FSLH  &kp RSHFT
                                &kp HYPER  &kp LALT  &kp LGUI  &kp SPACE &kp BSPC                                    &mt_c LALT LC(B) &kp ENTER &kp MINUS  &kp EQUAL &kp GRAVE
             >;
