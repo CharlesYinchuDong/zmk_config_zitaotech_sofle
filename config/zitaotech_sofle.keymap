@@ -23,98 +23,53 @@
 
 / {
     input_processors {
+        /* Auto-mouse layer triggered by right TrackPoint:
+         * - 200 ms prior-idle guard avoids accidental popup while typing
+         * - S/D/F clicks + modifiers stay excluded so clicking/Cmd-clicking keeps MOUSE alive
+         * - Any other typing key immediately exits MOUSE
+         */
         zip_temp_layer: zip_temp_layer {
             compatible = "zmk,input-processor-temp-layer";
             #input-processor-cells = <2>;
-        };
-
-        ip_behaviors0: ip_behaviors0 {
-            compatible = "zmk,input-processor-behaviors";
-            #input-processor-cells = <0>;
-            type = <INPUT_EV_KEY>;
-            codes = <INPUT_BTN_0>;
-            bindings = <&kp RIGHT>;
-        };
-
-        ip_behaviors1: ip_behaviors1 {
-            compatible = "zmk,input-processor-behaviors";
-            #input-processor-cells = <0>;
-            type = <INPUT_EV_KEY>;
-            codes = <INPUT_BTN_1>;
-            bindings = <&kp LEFT>;
-        };
-
-        ip_behaviors2: ip_behaviors2 {
-            compatible = "zmk,input-processor-behaviors";
-            #input-processor-cells = <0>;
-            type = <INPUT_EV_KEY>;
-            codes = <INPUT_BTN_2>;
-            bindings = <&kp DOWN>;
-        };
-
-        ip_behaviors3: ip_behaviors3 {
-            compatible = "zmk,input-processor-behaviors";
-            #input-processor-cells = <0>;
-            type = <INPUT_EV_KEY>;
-            codes = <INPUT_BTN_3>;
-            bindings = <&kp UP>;
+            require-prior-idle-ms = <200>;
+            excluded-positions = <
+                28 29 30          /* S (LCLK), D (MCLK), F (RCLK) */
+                32 33             /* Pointer physical clicks */
+                40 41 54 55       /* LSHFT, Z/LCTRL, //RCTRL, RSHFT */
+                56 57 58          /* HYPER, LALT, LGUI */
+            >;
         };
     };
 
     behaviors {
-        /* Dedicated outer-column Layer-Tap (Caps, Tab, \) - instant hold after typing */
+        /* Snappy Layer-Tap (Caps, Tab, \, ') - balanced resolves hold immediately on nested key tap */
         lt_l: layer_tap_outer {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <180>;
-            quick-tap-ms = <175>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <150>;
             bindings = <&mo>, <&kp>;
         };
 
-        /* Typing-adjacent Layer-Tap (') - prior-idle guard prevents mid-word SYM misfires */
+        /* Right-pinky Layer-Tap (') - no prior-idle delay so foo() triggers immediately */
         lt_r: layer_tap_typing {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <200>;
-            quick-tap-ms = <175>;
-            require-prior-idle-ms = <125>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <150>;
             bindings = <&mo>, <&kp>;
         };
 
-        /* Bottom-row Mod-Tap (Z, / -> Ctrl) - balanced + prior-idle guard */
+        /* Bottom-row Mod-Tap (Z, / -> Ctrl) - no prior-idle delay so Ctrl+W triggers immediately */
         mt_c: mod_tap_ctrl {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <200>;
-            quick-tap-ms = <175>;
-            require-prior-idle-ms = <125>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <150>;
             bindings = <&kp>, <&kp>;
-        };
-
-        tdRMCLK: tap_dance_R_LMouse {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <400>;
-            bindings = <&mkp RCLK>, <&mkp MCLK>;
-        };
-
-        LMouse_sc: behavior_LMouse_Scroll {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            flavor = "tap-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&none>, <&mkp>;
-        };
-
-        M_kp: behavior_mouse_keypress {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            flavor = "tap-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&mkp>, <&kp>;
         };
 
         BLE_encoder: BLE_encoder {
@@ -230,7 +185,7 @@
         base_layer {
             display-name = "BASE";
             bindings = <
-&kp ESC         &kp N1         &kp N2     &kp N3    &kp N4    &kp N5    &kp C_MUTE                   &kp C_MUTE                   &kp N6    &kp N7     &kp N8    &kp N9   &kp N0            &kp BSPC
+&kp ESC         &kp N1         &kp N2     &kp N3    &kp N4    &kp N5    &kp C_MUTE                   &kp C_MUTE                   &kp N6    &kp N7     &kp N8    &kp N9   &kp N0            &kp MINUS
 &lt_l SYM TAB   &kp Q          &kp W      &kp E     &kp R     &kp T                                                               &kp Y     &kp U      &kp I     &kp O    &kp P             &lt_l SYS BSLH
 &lt_l NAV GRAVE &kp A          &kp S      &kp D     &kp F     &kp G     &mkp LCLK                    &mkp LCLK                    &kp H     &kp J      &kp K     &kp L    &kp SEMI          &lt_r SYM SQT
 &kp LSHFT       &mt_c LCTRL Z  &kp X      &kp C     &kp V     &kp B     &kp PG_DN  &kp PG_UP         &msc SCRL_DOWN &msc SCRL_UP  &kp N     &kp M      &kp COMMA &kp DOT  &mt_c RCTRL FSLH  &kp RSHFT
@@ -276,11 +231,11 @@
         mouse_layer {
             display-name = "MOUSE";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans  &trans                        &trans           &trans  &trans        &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans                                                 &trans  &M_kp MB3 U   &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &mkp LCLK                     &mkp LCLK        &trans  &M_kp MB1 J   &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &msc SCRL_DOWN &msc SCRL_UP   &none   &none    &trans  &M_kp MB2 M   &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &mkp MB1                              &LMouse_sc 0 MB1 &tdRMCLK      &trans  &trans  &trans
+&trans  &trans  &trans     &trans     &trans     &trans  &trans          &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans     &trans     &trans                                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &mkp LCLK  &mkp MCLK  &mkp RCLK  &trans  &mkp LCLK       &mkp LCLK       &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans     &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans     &trans     &trans     &trans  &trans                  &trans  &trans  &trans  &trans  &trans
             >;
         };
     };
