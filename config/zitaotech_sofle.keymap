@@ -189,7 +189,7 @@
 &lt_l SYM TAB   &kp Q          &kp W      &kp E     &kp R     &kp T                                                               &kp Y     &kp U      &kp I     &kp O    &kp P             &lt_l SYS BSLH
 &lt_l NAV GRAVE &kp A          &kp S      &kp D     &kp F     &kp G     &mkp LCLK                    &mkp LCLK                    &kp H     &kp J      &kp K     &kp L    &kp SEMI          &lt_r SYM SQT
 &kp LSHFT       &mt_c LCTRL Z  &kp X      &kp C     &kp V     &kp B     &kp PG_DN  &kp PG_UP         &msc SCRL_DOWN &msc SCRL_UP  &kp N     &kp M      &kp COMMA &kp DOT  &mt_c RCTRL FSLH  &kp RSHFT
-                               &kp HYPER  &kp LALT  &kp LGUI  &kp SPACE &kp BSPC                                    &kp LC(B)     &kp ENTER &kp MINUS  &kp EQUAL &kp GRAVE
+                               &kp HYPER  &kp LALT  &kp LGUI  &kp SPACE &kp BSPC                                    &mt_c LALT LC(B) &kp ENTER &kp MINUS  &kp EQUAL &kp GRAVE
             >;
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp LEFT RIGHT>;
         };
@@ -209,8 +209,8 @@
             display-name = "NAV";
             bindings = <
 &kp ESC  &kp LA(LG(N1))    &kp LA(LG(N2))     &kp LA(LG(N3))  &kp LA(LG(N4))  &trans     &trans              &trans              &trans            &trans           &trans            &trans             &kp LA(LG(N0))  &kp DEL
-&trans   &kp LA(LG(LEFT))  &kp LA(LG(RIGHT))  &trans          &trans          &m_tab                                             &trans            &trans           &kp LG(RIGHT)     &trans             &trans          &trans
-&trans   &kp LG(LEFT)      &trans             &trans          &m_find         &m_fslash  &trans              &trans              &kp LEFT          &kp DOWN         &kp UP            &kp RIGHT          &trans          &trans
+&trans   &kp LA(LG(LEFT))  &kp LA(LG(RIGHT))  &trans          &trans          &m_tab                                             &trans            &trans           &kp LG(LEFT)      &trans             &trans          &trans
+&trans   &kp LG(RIGHT)     &trans             &trans          &m_find         &m_fslash  &trans              &trans              &kp LEFT          &kp DOWN         &kp UP            &kp RIGHT          &trans          &trans
 &trans   &trans            &trans             &m_ctab         &m_line         &trans     &trans  &trans      &trans  &trans      &kp LA(LS(LEFT))  &kp LA(LEFT)     &kp LA(RIGHT)     &kp LA(LS(RIGHT))  &trans          &trans
                            &trans             &m_link         &kp LA(LG(M))   &trans     &trans                      &trans      &trans            &trans           &trans            &trans
             >;
