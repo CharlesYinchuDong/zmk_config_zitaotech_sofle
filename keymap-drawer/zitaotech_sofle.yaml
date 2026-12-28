@@ -58,13 +58,13 @@ layers:
   - {t: /, h: RCTRL}
   - RSHFT
   - Ctl+Alt+Gui+LSHFT
-  - LALT
+  - Gui+Sft+A
   - LGUI
   - SPACE
   - BSPC
   - {t: Ctl+B, h: LALT}
   - ENTER
-  - '-'
+  - '='
   - '='
   - '`'
   SYM:
@@ -203,37 +203,37 @@ layers:
   - {t: ▽, type: trans}
   SYS:
   - '&bootloader'
+  - Ctl+1
+  - Ctl+2
+  - Ctl+3
+  - Ctl+4
+  - Ctl+5
+  - BT CLR
+  - MUTE
   - {t: BT, h: '0'}
   - {t: BT, h: '1'}
   - {t: BT, h: '2'}
   - {t: BT, h: '3'}
   - BT CLR
-  - BT CLR
-  - MUTE
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
   - '&bootloader'
   - {t: ▽, type: trans}
   - OUT TOG
-  - BRI DN
-  - BRI UP
   - {t: ▽, type: trans}
+  - Alt+Ctl+E
   - {t: ▽, type: trans}
+  - Alt+Ctl+T
   - {t: ▽, type: trans}
   - PREV
   - PP
   - NEXT
   - {t: ▽, type: trans}
   - {type: held}
-  - CAPS
-  - '&caps_word'
-  - VOL DN
-  - VOL UP
-  - MUTE
   - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - Alt+Sft+S
+  - Alt+Ctl+D
+  - Alt+Ctl+F
+  - Alt+Ctl+G
   - '&mkp RCLK'
   - '&mkp RCLK'
   - {t: ▽, type: trans}
@@ -244,12 +244,12 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - Gui+Sft+4
-  - Ctl+Gui+Q
+  - {t: ▽, type: trans}
+  - Alt+Sft+N
   - {t: ▽, type: trans}
   - RGB TOG
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - '&m_win_up'
+  - '&m_win_dn'
   - '&bl BL_DEC'
   - '&bl BL_INC'
   - {t: ▽, type: trans}
@@ -258,14 +258,14 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - DEL
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - BRI DN
+  - BRI UP
+  - Alt+Ctl+LEFT
+  - Alt+Ctl+RIGHT
+  - Ctl+UP
+  - Alt+Ctl+ENTER
+  - Alt+Ctl+UP
+  - Alt+Ctl+DOWN
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   MOUSE:
@@ -328,7 +328,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - {t: SPACE, h: SNIPER}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -396,6 +396,73 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  SNIPER:
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - '&mkp RCLK'
+  - {t: '&mkp MCLK', h: SCROLL}
+  - '&mkp LCLK'
+  - {t: ▽, type: trans}
+  - '&mkp LCLK'
+  - '&mkp LCLK'
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {type: held}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
