@@ -21,14 +21,14 @@ LOG_MODULE_REGISTER(keyboard_backlight, CONFIG_ZMK_LOG_LEVEL);
 static const struct device *const backlight_dev = DEVICE_DT_GET(KEYBOARD_BACKLIGHT_NODE);
 
 /* ==== Config ==== */
-#define MAX_BRT 20
+#define MAX_BRT 50
 #define MIN_BRT 0
-#define FADE_STEP 2
-#define FADE_INTERVAL_MS 60
+#define FADE_STEP 5
+#define FADE_INTERVAL_MS 30
 
-#define BOOT_FADE_DELAY_MS 3000
-#define AUTO_OFF_MIN_MS 1000
-#define AUTO_OFF_MAX_MS 3000
+#define BOOT_FADE_DELAY_MS 5000
+#define AUTO_OFF_MIN_MS 5000
+#define AUTO_OFF_MAX_MS 5000
 
 /* ==== WPM ==== */
 #define CHARS_PER_WORD 5.0
