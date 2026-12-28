@@ -5,7 +5,4 @@ description: Non-linear scroll curve input processor (finer low-speed control, f
 
 compatible: "zmk,input-processor-scroll-curve"
 
-properties:
-  "#input-processor-cells":
-    type: int
-    required: true
+include: ip_zero_param.yaml

@@ -75,7 +75,7 @@ static int scroll_curve_handle_event(const struct device *dev, struct input_even
     return ZMK_INPUT_PROC_CONTINUE;
 }
 
-static const struct zmk_input_processor_driver_api scroll_curve_driver_api = {
+static struct zmk_input_processor_driver_api scroll_curve_driver_api = {
     .handle_event = scroll_curve_handle_event,
 };
 
@@ -90,6 +90,6 @@ static int scroll_curve_init(const struct device *dev) {
 #define SCROLL_CURVE_INST(n)                                                                       \
     static struct scroll_curve_data scroll_curve_data_##n;                                         \
     DEVICE_DT_INST_DEFINE(n, scroll_curve_init, NULL, &scroll_curve_data_##n, NULL, POST_KERNEL,   \
-                          CONFIG_KERNEL_INIT_PRIORITY_DEVICE, &scroll_curve_driver_api);
+                          CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &scroll_curve_driver_api);
 
 DT_INST_FOREACH_STATUS_OKAY(SCROLL_CURVE_INST)
