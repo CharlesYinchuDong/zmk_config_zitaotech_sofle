@@ -8,7 +8,7 @@ layers:
   - '4'
   - '5'
   - MUTE
-  - MUTE
+  - Ctl+Gui+Q
   - '6'
   - '7'
   - '8'
@@ -47,8 +47,8 @@ layers:
   - C
   - V
   - B
-  - PG DN
-  - PG UP
+  - Gui+LEFT
+  - Gui+RIGHT
   - '&msc SCRL_DOWN'
   - '&msc SCRL_UP'
   - N
@@ -402,3 +402,10 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
+combos:
+- p: [40, 55]
+  k: '&caps_word'
+  l: [BASE]
+- p: [52, 53]
+  k: DEL
+  l: [BASE]
