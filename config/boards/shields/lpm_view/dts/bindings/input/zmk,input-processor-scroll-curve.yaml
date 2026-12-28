@@ -1,0 +1,11 @@
+# Copyright (c) 2026
+# SPDX-License-Identifier: MIT
+
+description: Non-linear scroll curve input processor (finer low-speed control, full max speed)
+
+compatible: "zmk,input-processor-scroll-curve"
+
+properties:
+  "#input-processor-cells":
+    type: int
+    required: true

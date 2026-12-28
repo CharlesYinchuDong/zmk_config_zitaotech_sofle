@@ -181,27 +181,42 @@
     };
 };
 
+/ {
+    zip_scroll_curve: zip_scroll_curve {
+        compatible = "zmk,input-processor-scroll-curve";
+        #input-processor-cells = <0>;
+    };
+};
+
 &trackpoint_listener {
     status = "okay";
     input-processors = <&zip_temp_layer 4 1000>;
 
-    /* Hold Caps (NAV = layer 2) + TrackPoint -> proportional 2D scroll (no MOUSE popup) */
+    /* Hold Caps (NAV = layer 2) + TrackPoint -> non-linear 2D scroll (no MOUSE popup) */
     scroller_nav {
         layers = <2>;
         input-processors =
             <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_scaler 1 8>,
+            <&zip_scroll_curve>,
             <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>;
     };
 
-    /* Hold D on MOUSE (SCROLL = layer 5) + TrackPoint -> proportional 2D scroll & keep MOUSE alive */
+    /* Hold D on MOUSE (SCROLL = layer 5) + TrackPoint -> non-linear 2D scroll & keep MOUSE alive */
     scroller_mouse {
         layers = <5>;
         input-processors =
             <&zip_temp_layer 4 1000>,
             <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_scaler 1 8>,
+            <&zip_scroll_curve>,
             <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>;
+    };
+
+    /* Hold Space below B on MOUSE (SNIPER = layer 6) + TrackPoint -> 1/3 precision cursor */
+    sniper_mouse {
+        layers = <6>;
+        input-processors =
+            <&zip_temp_layer 4 1000>,
+            <&zip_xy_scaler 1 3>;
     };
 };
 
